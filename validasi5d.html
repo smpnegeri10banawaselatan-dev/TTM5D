@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validasi Angka 5D dari Textarea</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; }
+  input, textarea, button { padding: 8px; margin: 5px 0; width: 100%; }
+  table { border-collapse: collapse; margin-top: 10px; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 5px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h2>Validasi Angka 5D</h2>
+
+<label>Masukkan Angka Main:</label>
+<input type="text" id="angkaMain" maxlength="5" placeholder="Contoh: 12345">
+
+<label>Masukkan Daftar Angka 5D (pisahkan dengan spasi, koma, atau baris baru):</label>
+<textarea id="list5D" rows="6" placeholder="Contoh:
+12345
+54321
+15243
+..."></textarea>
+
+<button onclick="filterAngka5D()">Cek</button>
+
+<h3>Hasil Angka 5D yang Cocok:</h3>
+<table id="hasil">
+  <thead>
+    <tr>
+      <th>No</th>
+      <th>Angka 5D</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+function filterAngka5D() {
+  let angkaMain = document.getElementById('angkaMain').value.replace(/\D/g, '');
+  let daftar = document.getElementById('list5D').value;
+
+  if (!angkaMain) {
+    alert('Masukkan angka main terlebih dahulu!');
+    return;
+  }
+  if (!daftar.trim()) {
+    alert('Masukkan daftar angka 5D!');
+    return;
+  }
+
+  // ubah daftar menjadi array angka 5D
+  let list5D = daftar.split(/[\s,]+/).map(s => s.trim()).filter(s => s.length === 5 && /^\d+$/.test(s));
+
+  // filter hanya yang mengandung semua digit angka main
+  let hasilFilter = list5D.filter(num =>
+    angkaMain.split('').every(d => num.includes(d))
+  );
+
+  // tampilkan di tabel
+  let tbody = document.querySelector('#hasil tbody');
+  tbody.innerHTML = '';
+  hasilFilter.forEach((num, index) => {
+    let tr = document.createElement('tr');
+    tr.innerHTML = `<td>${index + 1}</td><td>${num}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+
+</body>
+</html>
