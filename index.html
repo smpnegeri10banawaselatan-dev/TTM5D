@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Filter 5D - Ekor, Shio & Angka Main</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { text-align: center; }
+    select, textarea { margin: 10px; padding: 5px; font-size: 14px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { border: 1px solid #ccc; padding: 5px; text-align: center; }
+    tr.hide { display: none; }
+    textarea { width: 300px; height: 50px; }
+</style>
+</head>
+<body>
+
+<h1>Data 5D - Filter Ekor, Shio & Angka Main</h1>
+
+<label for="ekor">Filter Ekor:</label>
+<select id="ekor">
+    <option value="">Semua</option>
+    <option value="0">0</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+    <option value="6">6</option>
+    <option value="7">7</option>
+    <option value="8">8</option>
+    <option value="9">9</option>
+</select>
+
+<label for="shio">Filter Shio:</label>
+<select id="shio">
+    <option value="">Semua</option>
+    <option value="tikus">Tikus</option>
+    <option value="kerbau">Kerbau</option>
+    <option value="harimau">Harimau</option>
+    <option value="kelinci">Kelinci</option>
+    <option value="naga">Naga</option>
+    <option value="ular">Ular</option>
+    <option value="kuda">Kuda</option>
+    <option value="kambing">Kambing</option>
+    <option value="monyet">Monyet</option>
+    <option value="ayam">Ayam</option>
+    <option value="anjing">Anjing</option>
+    <option value="babi">Babi</option>
+</select>
+
+<br>
+
+<label for="angkaMain">Angka Main (pisahkan dengan spasi/koma):</label><br>
+<textarea id="angkaMain" placeholder="Contoh: 12 34 56"></textarea>
+
+<table id="tabelData">
+    <thead>
+        <tr>
+            <th>Nomor</th>
+            <th>Ekor</th>
+            <th>Shio</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+let shioList = ["tikus","kerbau","harimau","kelinci","naga","ular","kuda","kambing","monyet","ayam","anjing","babi"];
+let allData = [];
+
+fetch("5D.txt")
+    .then(res => res.text())
+    .then(text => {
+        allData = text.split("*").filter(x => x.trim() !== "");
+        let tbody = document.querySelector("#tabelData tbody");
+        allData.forEach(num => {
+            let ekor = num.slice(-1);
+            let shioIndex = parseInt(num.slice(-2)) % 12;
+            let shio = shioList[shioIndex];
+            let tr = document.createElement("tr");
+            tr.innerHTML = `<td>${num}</td><td>${ekor}</td><td>${shio}</td>`;
+            tbody.appendChild(tr);
+        });
+    });
+
+function filterData(){
+    let ekorVal = document.getElementById("ekor").value;
+    let shioVal = document.getElementById("shio").value;
+    let angkaMainVal = document.getElementById("angkaMain").value.trim();
+
+    // Konversi angka main jadi array unik
+    let angkaMainArr = angkaMainVal
+        ? angkaMainVal.split(/[\s,]+/).filter(x => x !== "")
+        : [];
+
+    document.querySelectorAll("#tabelData tbody tr").forEach(row => {
+        let num = row.cells[0].textContent;
+        let ekorCell = row.cells[1].textContent;
+        let shioCell = row.cells[2].textContent;
+
+        let show = true;
+
+        // Filter Ekor
+        if (ekorVal && ekorCell !== ekorVal) show = false;
+
+        // Filter Shio
+        if (shioVal && shioCell !== shioVal) show = false;
+
+        // Filter Angka Main (cocok kepala atau ekor)
+        if (angkaMainArr.length > 0) {
+            let kepala = num.charAt(0);
+            let ekor = num.charAt(num.length - 1);
+            if (!angkaMainArr.includes(kepala) && !angkaMainArr.includes(ekor)) {
+                show = false;
+            }
+        }
+
+        row.classList.toggle("hide", !show);
+    });
+}
+
+document.getElementById("ekor").addEventListener("change", filterData);
+document.getElementById("shio").addEventListener("change", filterData);
+document.getElementById("angkaMain").addEventListener("input", filterData);
+</script>
+
+</body>
+</html>
